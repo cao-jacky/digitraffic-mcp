@@ -1,0 +1,19 @@
+# Standalone run for testing. For cloud-lab, see docs/cloud-lab.md.
+services:
+  digitraffic-mcp:
+    build: .
+    image: digitraffic-mcp:local
+    container_name: digitraffic-mcp
+    restart: unless-stopped
+    environment:
+      DIGITRAFFIC_DOMAINS: road
+      DIGITRAFFIC_USER: digitraffic-mcp
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:?set MCP_AUTH_TOKEN (openssl rand -hex 32)}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    ports:
+      - "127.0.0.1:8000:8000"

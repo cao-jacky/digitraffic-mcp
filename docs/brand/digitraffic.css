@@ -1,0 +1,3 @@
+/* Digitraffic sign-in pages: reuse the Mealie styling, change the header */
+@import url("/.brand/mcp.css");
+body::before { content: "🚗  cloud-lab · Digitraffic"; }

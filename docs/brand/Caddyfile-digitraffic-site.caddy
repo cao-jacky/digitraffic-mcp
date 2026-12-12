@@ -1,0 +1,35 @@
+# Copy digitraffic.css next to mcp.css in /opt/edge/brand/ first.
+digitraffic-mcp.jacky.sh {
+	import logging
+	crowdsec
+	rate_limit {
+		zone digitraffic_auth {
+			match {
+				path /.idp/* /.auth/*
+			}
+			key {remote_host}
+			events 20
+			window 1m
+		}
+	}
+
+	handle_path /.brand/* {
+		root * /srv/brand
+		file_server
+	}
+
+	# Only the sign-in/consent pages get the stylesheet; /mcp is never touched
+	@pages path /.auth/* /.idp/*
+	handle @pages {
+		replace "</head>" "<link rel=\"stylesheet\" href=\"/.brand/digitraffic.css\"></head>"
+		reverse_proxy mcp-auth-digitraffic:80 {
+			header_up -Accept-Encoding
+		}
+	}
+
+	handle {
+		reverse_proxy mcp-auth-digitraffic:80 {
+			flush_interval -1
+		}
+	}
+}
